@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public social and matchmaking profile for a BondChat user (no PII).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "bio": { "type": "string", "description": "Short bio" },
+        "gender": { "type": "string", "enum": ["Woman", "Man", "Non-Binary", "Prefer not to say"] },
+        "age": { "type": "integer", "description": "User age (18..99)" },
+        "city": { "type": "string", "description": "City in India or worldwide" },
+        "relationshipStatus": { "type": "string", "enum": ["Single", "In Relationship", "Prefer not to say"] },
+        "interests": { "type": "array", "description": "Up to 10 interest tags" },
+        "avatarColorHex": { "type": "string", "description": "Accent avatar color hex" },
+        "coverColorHex": { "type": "string", "description": "Cover gradient accent hex" },
+        "username": { "type": "string", "description": "Public handle e.g. @rohan.cs" },
+        "photoUrl": { "type": "string", "description": "Optional profile photo URL or URI" },
+        "onlineStatus": { "type": "string", "enum": ["Online", "Last seen recently", "Away"] },
+        "verified": { "type": "boolean", "description": "Verification status" },
+        "showInMatchZone": { "type": "boolean", "description": "Whether user is visible in Match Zone" },
+        "allowAudioCalls": { "type": "boolean", "description": "Whether connections can request audio calls" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "relationshipStatus", "createdAt", "updatedAt"]
+    },
+    "UserPrivateSettings": {
+      "title": "UserPrivateSettings",
+      "description": "Owner-only PII and privacy settings (PIN lock, blocked users, language).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "chatLockPin": { "type": "string" },
+        "languageCode": { "type": "string", "enum": ["en", "hi"] },
+        "blockedUserIds": { "type": "array" },
+        "verificationStatus": { "type": "string", "enum": ["UNVERIFIED", "PENDING_REVIEW", "VERIFIED"] },
+        "verificationDocUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt", "updatedAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "1:1 private encrypted-style conversation metadata.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array", "description": "2 to 20 member UIDs" },
+        "participantNames": { "type": "object", "description": "Map of UID to display name" },
+        "groupChat": { "type": "boolean", "description": "True for group conversations" },
+        "groupTitle": { "type": "string", "description": "Group name when groupChat is true" },
+        "groupPhotoUrl": { "type": "string", "description": "Optional Firebase Storage group photo URL" },
+        "lastMessage": { "type": "string" },
+        "lastMessageType": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "pinnedBy": { "type": "array" },
+        "archivedBy": { "type": "array" },
+        "lockedBy": { "type": "array" },
+        "mutedBy": { "type": "array" },
+        "disappearingSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "lastMessage", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a 1:1 or group chat room.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "text": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "DATE_INVITE", "LOCATION"] },
+        "mediaLabel": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "mediaDurationMs": { "type": "integer" },
+        "replyToId": { "type": "string" },
+        "replyToText": { "type": "string" },
+        "forwarded": { "type": "boolean" },
+        "reactionEmoji": { "type": "string" },
+        "starredBy": { "type": "array" },
+        "deletedFor": { "type": "array" },
+        "deletedForEveryone": { "type": "boolean" },
+        "readBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "memberUids", "text", "mediaType", "createdAt", "updatedAt"]
+    },
+    "StatusStory": {
+      "title": "StatusStory",
+      "description": "24-hour status story (text, image, video, audio).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "content": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "AUDIO"] },
+        "mediaUrl": { "type": "string" },
+        "mediaDurationMs": { "type": "integer", "description": "Duration in ms for video/audio status (max 45000)" },
+        "backgroundHex": { "type": "string" },
+        "privacy": { "type": "string", "enum": ["PUBLIC", "CONTACTS", "SELECTED"] },
+        "allowedViewerIds": { "type": "array" },
+        "viewedBy": { "type": "array" },
+        "viewOnce": { "type": "boolean" },
+        "replyCount": { "type": "integer" },
+        "expiresAt": { "type": "string", "format": "date-time", "description": "24-hour expiration timestamp" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "content", "mediaType", "privacy", "createdAt", "updatedAt"]
+    },
+    "MatchSwipe": {
+      "title": "MatchSwipe",
+      "description": "Match Zone swipe action (Like, Super Like, Pass).",
+      "type": "object",
+      "properties": {
+        "fromUserId": { "type": "string" },
+        "toUserId": { "type": "string" },
+        "action": { "type": "string", "enum": ["LIKE", "SUPER_LIKE", "PASS"] },
+        "mutual": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUserId", "toUserId", "action", "mutual", "createdAt", "updatedAt"]
+    },
+    "CompanionListing": {
+      "title": "CompanionListing",
+      "description": "Companion Rent Marketplace listing in INR.",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["Girlfriend Experience", "Boyfriend Experience", "Emotional Companion", "Event Partner"] },
+        "city": { "type": "string" },
+        "hourlyRateInr": { "type": "integer" },
+        "dailyRateInr": { "type": "integer" },
+        "description": { "type": "string" },
+        "services": { "type": "array" },
+        "availability": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "viewCount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "title", "category", "city", "hourlyRateInr", "dailyRateInr", "active", "createdAt", "updatedAt"]
+    },
+    "CompanionBooking": {
+      "title": "CompanionBooking",
+      "description": "Companion marketplace booking with INR advance payment.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string" },
+        "listingTitle": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "buyerName": { "type": "string" },
+        "dateLabel": { "type": "string" },
+        "hours": { "type": "integer" },
+        "totalInr": { "type": "integer" },
+        "advancePaidInr": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "RAZORPAY_CARD", "RAZORPAY_NETBANKING"] },
+        "paymentRef": { "type": "string" },
+        "status": { "type": "string", "enum": ["CONFIRMED", "COMPLETED", "CANCELLED", "DISPUTED"] },
+        "reviewRating": { "type": "integer" },
+        "reviewText": { "type": "string" },
+        "reviewCompliments": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "sellerId", "buyerId", "dateLabel", "hours", "totalInr", "advancePaidInr", "paymentMethod", "status", "createdAt", "updatedAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "User safety report or booking dispute ticket.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["USER", "LISTING", "BOOKING"] },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED", "DISMISSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetId", "targetType", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend connection request between two BondChat members.",
+      "type": "object",
+      "properties": {
+        "fromUserId": { "type": "string" },
+        "toUserId": { "type": "string" },
+        "fromName": { "type": "string" },
+        "toName": { "type": "string" },
+        "fromCity": { "type": "string" },
+        "fromAge": { "type": "integer" },
+        "mutualCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUserId", "toUserId", "fromName", "status", "createdAt", "updatedAt"]
+    },
+    "AudioCallSession": {
+      "title": "AudioCallSession",
+      "description": "1:1 WebRTC audio call signaling session.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "receiverName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "offerSdp": { "type": "string" },
+        "answerSdp": { "type": "string" },
+        "status": { "type": "string", "enum": ["RINGING", "ONGOING", "ENDED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callerId", "callerName", "receiverId", "memberUids", "status", "createdAt", "updatedAt"]
+    },
+    "IceCandidateRecord": {
+      "title": "IceCandidateRecord",
+      "description": "WebRTC trickle ICE candidate exchanged during call setup.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "sdpMid": { "type": "string" },
+        "sdpMLineIndex": { "type": "integer" },
+        "candidate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "memberUids", "sdpMLineIndex", "candidate", "createdAt"]
+    },
+    "CallLogEntry": {
+      "title": "CallLogEntry",
+      "description": "1:1 audio/video call log entry for Calls history screen.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "receiverName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "callType": { "type": "string", "enum": ["AUDIO", "VIDEO"] },
+        "status": { "type": "string", "enum": ["COMPLETED", "MISSED", "REJECTED"] },
+        "durationSec": { "type": "integer" },
+        "isCompanionCall": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callerId", "callerName", "receiverId", "memberUids", "callType", "status", "durationSec", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public social and Match Zone profiles"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateSettings" },
+      "description": "Owner-only PII, PIN lock, and blocked contacts"
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "1:1 private chat rooms"
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "1:1 private chat messages"
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/StatusStory" },
+      "description": "24-hour status stories"
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchSwipe" },
+      "description": "Match Zone swipes and mutual matches"
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/CompanionListing" },
+      "description": "Companion Rent Marketplace listings"
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/CompanionBooking" },
+      "description": "Companion Rent bookings and advance payments"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Safety reports and admin moderation queue"
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests received and sent between members"
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/AudioCallSession" },
+      "description": "1:1 WebRTC audio call signaling documents"
+    },
+    "/calls/{callId}/offerCandidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/IceCandidateRecord" },
+      "description": "Caller ICE candidates for a WebRTC call"
+    },
+    "/calls/{callId}/answerCandidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/IceCandidateRecord" },
+      "description": "Receiver ICE candidates for a WebRTC call"
+    },
+    "/call_logs/{logId}": {
+      "schema": { "$ref": "#/entities/CallLogEntry" },
+      "description": "Call history logs for participants"
+    }
+  }
+}

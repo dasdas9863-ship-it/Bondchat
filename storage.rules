@@ -1,0 +1,120 @@
+rules_version = '2';
+
+// Hardened Firebase Storage Rules for BondChat
+// Deploy via Firebase Console → Storage → Rules (or Firebase CLI: firebase deploy --only storage).
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSafeMediaMime() {
+      return request.resource != null &&
+        request.resource.contentType != null &&
+        (
+          (request.resource.contentType.matches('image/.*') &&
+            request.resource.contentType != 'image/svg+xml') ||
+          request.resource.contentType.matches('video/.*') ||
+          request.resource.contentType.matches('audio/.*') ||
+          request.resource.contentType in [
+            'application/pdf',
+            'text/plain',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          ]
+        );
+    }
+
+    function isSafeFileExtension(fileName) {
+      return fileName.lower().matches('.*\\.(jpg|jpeg|png|webp|gif|mp4|3gp|webm|m4a|mp3|wav|ogg|pdf|txt|doc|docx)$');
+    }
+
+    function isUnderSizeLimit(maxBytes) {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= maxBytes;
+    }
+
+    // Voice notes (10 MB max, audio only)
+    match /voiceNotes/{chatId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        isSafeFileExtension(fileName) &&
+        request.resource.contentType.matches('audio/.*') &&
+        isUnderSizeLimit(10 * 1024 * 1024);
+      allow delete: if false;
+    }
+
+    // Chat media attachments (25 MB max, strict MIME & extension allowlist)
+    match /chatMedia/{chatId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        isSafeFileExtension(fileName) &&
+        isSafeMediaMime() &&
+        isUnderSizeLimit(25 * 1024 * 1024);
+      allow delete: if false;
+    }
+
+    // Status story photos & videos (25 MB max, strict MIME & extension allowlist)
+    match /statusMedia/{statusId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        isSafeFileExtension(fileName) &&
+        (
+          (request.resource.contentType.matches('image/.*') &&
+            request.resource.contentType != 'image/svg+xml') ||
+          request.resource.contentType.matches('video/.*')
+        ) &&
+        isUnderSizeLimit(25 * 1024 * 1024);
+      allow delete: if false;
+    }
+
+    // Group avatar photos (10 MB max, raster images only)
+    match /groupPhotos/{groupId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        isSafeFileExtension(fileName) &&
+        request.resource.contentType.matches('image/.*') &&
+        request.resource.contentType != 'image/svg+xml' &&
+        isUnderSizeLimit(10 * 1024 * 1024);
+      allow delete: if false;
+    }
+
+    // User profile avatars & covers (owner-scoped write, 10 MB image max)
+    match /users/{userId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        request.auth.uid == userId &&
+        request.resource.contentType.matches('image/.*') &&
+        request.resource.contentType != 'image/svg+xml' &&
+        isUnderSizeLimit(10 * 1024 * 1024);
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Verification documents (owner-only read/write, 10 MB max)
+    match /verification/{userId}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow write: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isSafeFileExtension(fileName) &&
+        isSafeMediaMime() &&
+        isUnderSizeLimit(10 * 1024 * 1024);
+      allow delete: if false;
+    }
+
+    match /verificationDocs/{userId}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow write: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isSafeFileExtension(fileName) &&
+        isSafeMediaMime() &&
+        isUnderSizeLimit(10 * 1024 * 1024);
+      allow delete: if false;
+    }
+
+    // Default deny everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

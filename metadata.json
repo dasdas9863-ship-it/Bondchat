@@ -1,0 +1,6 @@
+{
+  "name": "BondChat",
+  "description": "Private encrypted-style messaging, 24-hour status stories, Single-status Match Zone, Companion Rent marketplace with Indian Rupee pricing, and real-time Gemini AI voice & search/maps companion features.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
